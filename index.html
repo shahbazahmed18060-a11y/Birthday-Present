@@ -134,11 +134,14 @@ button:active{transform:scale(.97)}
   }
 }
 
+.final-img{width:min(360px,86vw);max-height:420px;object-fit:cover;border-radius:26px;margin:18px auto;display:block;border:2px solid rgba(255,255,255,.28);box-shadow:0 22px 55px rgba(0,0,0,.42),0 0 34px rgba(255,255,255,.18)}
+
 </style>
 </head>
 <body>
 <canvas id="fx"></canvas>
 <div class="bg"></div>
+<audio id="bgMusic" src="music.mp4" loop preload="auto"></audio>
 <section class="stage"><main class="card" id="app"><div class="badge">Loading</div><h1 class="gradient">Birthday Surprise</h1><p class="subtitle">Starting...</p></main></section>
 <script>
 (function(){
@@ -157,61 +160,8 @@ function startMusic(){
 if(musicStarted)return;
 musicStarted=true;
 var mb=document.getElementById('musicBtn');if(mb){mb.textContent='Music On ♪';mb.className+=' music-on';mb.disabled=true;}
-try{
-audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-
-/*
-  Built-in birthday-style melody.
-  No external audio file is used.
-  It starts only after successful verification.
-*/
-var melody=[
-  392,392,440,392,523.25,493.88,
-  392,392,440,392,587.33,523.25,
-  392,392,783.99,659.25,523.25,493.88,440,
-  698.46,698.46,659.25,523.25,587.33,523.25
-];
-var durations=[
-  .28,.28,.56,.56,.56,.9,
-  .28,.28,.56,.56,.56,.9,
-  .28,.28,.56,.56,.56,.56,1.0,
-  .28,.28,.56,.56,.56,1.1
-];
-var idx=0;
-function playTone(freq,dur){
-  var now=audioCtx.currentTime;
-  var osc=audioCtx.createOscillator();
-  var gain=audioCtx.createGain();
-  osc.type='triangle';
-  osc.frequency.setValueAtTime(freq,now);
-  gain.gain.setValueAtTime(0.0001,now);
-  gain.gain.exponentialRampToValueAtTime(0.045,now+0.035);
-  gain.gain.exponentialRampToValueAtTime(0.0001,now+dur);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start(now);
-  osc.stop(now+dur+0.05);
-
-  var bell=audioCtx.createOscillator();
-  var bellGain=audioCtx.createGain();
-  bell.type='sine';
-  bell.frequency.setValueAtTime(freq*2,now+0.02);
-  bellGain.gain.setValueAtTime(0.0001,now);
-  bellGain.gain.exponentialRampToValueAtTime(0.012,now+0.04);
-  bellGain.gain.exponentialRampToValueAtTime(0.0001,now+dur*0.75);
-  bell.connect(bellGain);
-  bellGain.connect(audioCtx.destination);
-  bell.start(now+0.02);
-  bell.stop(now+dur);
-}
-function nextNote(){
-  var dur=durations[idx%durations.length];
-  playTone(melody[idx%melody.length],dur);
-  idx++;
-  setTimeout(nextNote,dur*1000+70);
-}
-nextNote();
-}catch(e){}
+var audio=document.getElementById('bgMusic');
+if(audio){audio.volume=0.65;audio.play().catch(function(){});}
 }
 function rocket(){var sx=rand(40,window.innerWidth-40),tx=rand(80,window.innerWidth-80),ty=rand(80,window.innerHeight*.48);effects.push({type:'rocket',x:sx,y:window.innerHeight+20,tx:tx,ty:ty,vx:(tx-sx)/42,vy:(ty-window.innerHeight)/42,life:42,c:pick(colors)});}
 function burst(x,y,power){if(!power)power=1;var c=pick(colors),count=Math.floor(60*power);for(var i=0;i<count;i++){var a=Math.PI*2*i/count,speed=rand(2,6)*power;effects.push({type:'spark',x:x,y:y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:rand(42,78),max:78,r:rand(1.4,3.2),c:c});}}
@@ -251,7 +201,7 @@ function selectBlessing(btn){if(btn.className.indexOf('selected')>-1)return;var 
 function smileUnlock(){show('<div class="badge">Final Unlock</div><h2 class="gradient">One Last Key</h2><p class="subtitle">Type SMILE to unlock the final message.</p><div class="panel"><input id="smileInput" placeholder="Type SMILE" autocomplete="off"><p id="smileError" class="error hidden">Try again. The key is SMILE.</p></div><button id="smileBtn">Unlock Final Message</button>');document.getElementById('smileBtn').onclick=checkSmile;setTimeout(function(){var input=document.getElementById('smileInput');if(input)input.focus();},100);}
 function checkSmile(){var val=document.getElementById('smileInput').value.trim().toLowerCase();if(val==='smile'){finale();}else{document.getElementById('smileError').classList.remove('hidden');}}
 function finale(){for(var i=0;i<12;i++)window.setTimeout(rocket,i*130);hearts(55);typeScene(['SYSTEM MESSAGE','Birthday successfully completed.','Result: Wajeeha smiled. 😊','Happiness level increased. 🌟','Mission accomplished. ❤️','— Shahbaz'],'Final Result',finalFireworks,'Birthday Surprise');}
-function finalFireworks(){show('<div class="badge">Finale</div><h1 class="gradient">Happy 21st Birthday,<br>Wajeeha</h1><p class="subtitle">May this year be full of happiness, peace, success, and beautiful memories. 🤍🤍</p><div class="crown">🎆</div><button id="replayBtn">Replay</button>');for(var i=0;i<18;i++)window.setTimeout(rocket,i*160);hearts(80);window.setTimeout(nameFirework,900);document.getElementById('replayBtn').onclick=boot;}
+function finalFireworks(){show('<div class="badge">Finale</div><h1 class="gradient">Happy 21st Birthday,<br>Wajeeha</h1><p class="subtitle">May this year be full of happiness, peace, success, and beautiful memories. 🤍🤍</p><img src="pic.jpg" class="final-img" alt="Wajeeha Birthday Photo"><div class="crown">🎆</div><button id="replayBtn">Replay</button>');for(var i=0;i<18;i++)window.setTimeout(rocket,i*160);hearts(80);window.setTimeout(nameFirework,900);document.getElementById('replayBtn').onclick=boot;}
 boot();
 })();
 </script>
